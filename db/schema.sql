@@ -34,3 +34,28 @@ CREATE TABLE IF NOT EXISTS notas (
 
 CREATE INDEX IF NOT EXISTS idx_questoes_tema ON questoes(tema);
 CREATE INDEX IF NOT EXISTS idx_notas_resolvida ON notas(resolvida);
+
+-- Número da questão na prova (usado na ordenação e para identificar a
+-- questão vinculada a uma dúvida). Já existe no banco em produção.
+ALTER TABLE questoes ADD COLUMN IF NOT EXISTS numero INTEGER;
+
+-- Onde você parou em cada filtro (tema ou edição).
+CREATE TABLE IF NOT EXISTS posicoes (
+  eixo    TEXT        NOT NULL,
+  valor   TEXT        NOT NULL,
+  indice  INTEGER     NOT NULL DEFAULT 0,
+  em      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (eixo, valor)
+);
+
+-- Cronômetro: cada sessão de estudo encerrada.
+CREATE TABLE IF NOT EXISTS sessoes_estudo (
+  id        SERIAL      PRIMARY KEY,
+  inicio    TIMESTAMPTZ NOT NULL,
+  fim       TIMESTAMPTZ NOT NULL,
+  segundos  INTEGER     NOT NULL CHECK (segundos > 0),
+  criada_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessoes_inicio ON sessoes_estudo(inicio);
+CREATE INDEX IF NOT EXISTS idx_notas_questao ON notas(questao_id);
